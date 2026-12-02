@@ -6,3 +6,11 @@
 /src/*.o
 /src/fingerPRINTScan
 /src/autom4te.cache/
+build/
+dist/
+*.egg-info/
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.venv/
