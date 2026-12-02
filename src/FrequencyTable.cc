@@ -598,7 +598,7 @@ void FrequencyTable::DigestSequence(mystring seq, MotifScore * motifscore)
 			 (frg_c - padding) + 1, n);
     }
   } // end of loop through all fragments
-  delete n;
+  delete [] n;
 }
 // Send unknown amino acid sequence
 // break up the sequence into motif length sized fragments and score each
@@ -673,7 +673,7 @@ void FrequencyTable::DigestSequenceUnweighted(mystring seq, MotifScore * motifsc
       motifscore->AddMS( score, percen, pval,(frg_c - padding) + 1, n);
     }
   } // end of loop through all fragments
-  delete n;
+  delete [] n;
 }
 
 
@@ -763,5 +763,5 @@ void FrequencyTable::DigestSequenceGraph(mystring seq, MotifScore * motifscore)
 			 (frg_c - padding) + 1, n);
     }
   } // end of loop through all fragments
-  delete n;
+  delete [] n;
 }
