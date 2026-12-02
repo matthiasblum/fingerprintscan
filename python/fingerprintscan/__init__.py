@@ -1,10 +1,11 @@
 import os
 from dataclasses import dataclass, field
+from importlib.metadata import version
 
 from . import _core
 
 __all__ = ["Database", "Hit", "MotifMatch", "__version__"]
-__version__ = "3.598"
+__version__ = version("fingerprintscan")
 
 type PathLike = str | os.PathLike[str]
 
