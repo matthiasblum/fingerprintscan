@@ -1,4 +1,4 @@
-name: CI
+name: Test
 
 on:
   push:
@@ -13,18 +13,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-test:
+  # Downloaded once, then shared with the test jobs as an artifact
+  database:
+    name: PRINTS database
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v7
-
-      - name: Build
-        working-directory: src
-        run: |
-          sh ./configure
-          make
-
       - name: Cache the PRINTS database
         id: cache-database
         uses: actions/cache@v6
@@ -41,12 +35,57 @@ jobs:
             https://ftp.ebi.ac.uk/pub/databases/interpro/databases/prints/42.0/prints42_0.pval_blos62
           echo "f22fd28b9b99ac829de7fe3b8f266b0a  $DATABASE" | md5sum -c -
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: prints.pval
+          path: ${{ runner.temp }}/prints.pval
+          retention-days: 1
+
+  cli:
+    name: CLI (${{ matrix.os }})
+    needs: database
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # Linux x86_64, Linux aarch64, macOS x86_64, macOS arm64
+        os: [ubuntu-26.04, ubuntu-26.04-arm, macos-26-intel, macos-26]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        working-directory: src
+        run: |
+          sh ./configure
+          make
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: prints.pval
+          path: ${{ runner.temp }}
+
       - name: Run regression tests
         run: sh tests/regression.sh src/fingerPRINTScan "${{ runner.temp }}/prints.pval"
 
+  python:
+    name: Python ${{ matrix.python-version }} (${{ matrix.os }})
+    needs: database
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, ubuntu-26.04-arm, macos-26-intel, macos-26]
+        python-version: ["3.14", "3.15"]
+
+    steps:
+      - uses: actions/checkout@v7
+
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.14"
+          python-version: ${{ matrix.python-version }}
 
       - name: Build Python bindings
         env:
@@ -54,6 +93,11 @@ jobs:
         run: |
           python3 -m venv "$VENV"
           "$VENV/bin/pip" install .
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: prints.pval
+          path: ${{ runner.temp }}
 
       - name: Run Python regression tests
         run: |
