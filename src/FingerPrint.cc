@@ -1462,13 +1462,11 @@ void PrintsDbase::ParseCompact(int want_printing, int UseFasta, float evalthresh
 	} 
       }
 
-      // get K and lambda
-      char altschulK[15];
+      char altschulK[16];
       from.getline(buffer,BUFFSIZE); // KK line
       GetString(buffer,altschulK,4,15);
       motifptr->ft->SetK(atof(altschulK));
-      
-      char altschulL[15];
+      char altschulL[16];
       from.getline(buffer,BUFFSIZE); // ll line
       GetString(buffer,altschulL,4,15);
       motifptr->ft->Setl(atof(altschulL));
