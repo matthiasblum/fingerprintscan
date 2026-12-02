@@ -4,11 +4,41 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fingerprintscan"
-version = "3.598"
-description = "Python bindings for FingerPRINTScan, the PRINTS fingerprint search tool"
+version = "3.598a0"
+description = "Python bindings for FingerPRINTScan, the PRINTS motifs search tool"
 readme = "README.md"
 requires-python = ">=3.14"
+license = "GPL-2.0-or-later"
 license-files = ["COPYING"]
+authors = [{ name = "Phil Scordis" }]
+maintainers = [{ name = "Matthias Blum" }]
+keywords = [
+    "bioinformatics",
+    "protein",
+    "sequence analysis",
+    "PRINTS",
+    "fingerprint",
+    "motif",
+    "InterPro",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Implementation :: CPython",
+]
+
+[project.urls]
+Repository = "https://github.com/matthiasblum/fingerprintscan"
+Issues = "https://github.com/matthiasblum/fingerprintscan/issues"
+Publication = "https://doi.org/10.1093/bioinformatics/15.10.799"
 
 [tool.setuptools]
 package-dir = { "" = "python" }
