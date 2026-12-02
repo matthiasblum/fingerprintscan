@@ -1,0 +1,3 @@
+include COPYING
+include src/*.cc src/*.h
+include python/fingerprintscan/*.hpp python/fingerprintscan/*.cpp

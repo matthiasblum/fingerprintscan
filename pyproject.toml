@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=77", "pybind11>=3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fingerprintscan"
+version = "3.598"
+description = "Python bindings for FingerPRINTScan, the PRINTS fingerprint search tool"
+readme = "README.md"
+requires-python = ">=3.14"
+license-files = ["COPYING"]
+
+[tool.setuptools]
+package-dir = { "" = "python" }
+packages = ["fingerprintscan"]
+include-package-data = false
