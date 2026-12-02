@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        working-directory: src
+        run: |
+          sh ./configure
+          make
+
+      - name: Cache the PRINTS database
+        id: cache-database
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/prints.pval
+          key: prints.pval-f22fd28b9b99ac829de7fe3b8f266b0a
+
+      - name: Download the PRINTS database
+        if: steps.cache-database.outputs.cache-hit != 'true'
+        env:
+          DATABASE: ${{ runner.temp }}/prints.pval
+        run: |
+          curl -fsSL --retry 3 -o "$DATABASE" \
+            https://ftp.ebi.ac.uk/pub/databases/interpro/databases/prints/42.0/prints42_0.pval_blos62
+          echo "f22fd28b9b99ac829de7fe3b8f266b0a  $DATABASE" | md5sum -c -
+
+      - name: Run regression tests
+        run: sh tests/regression.sh src/fingerPRINTScan "${{ runner.temp }}/prints.pval"
