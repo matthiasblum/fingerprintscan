@@ -1054,8 +1054,8 @@ void PrintsDbase::ParsePrints(int want_printing, int UseFasta, float evalthresho
   char fpinfo[BUFFSIZE];   // Score the fingerprint info line
 
   char numb[4];   // Store numbers before conversion to int atoi()
-  char start[5];  // Store start before atoi()
-  char inter[5];  // Store inter before atoi()
+  char start[6];  // Store start before atoi()
+  char inter[6];  // Store inter before atoi()
 
   int nummots = 0;  // Number of Motifs
   int numcodes = 0;  // Number of Codes
@@ -1316,7 +1316,7 @@ void PrintsDbase::ParseCompact(int want_printing, int UseFasta, float evalthresh
 
   char buffer[BUFFSIZE];   // Store each line in temporary storage
   char fpname[NAMESIZE];   // Store each FingerPrint name
-  char mtname[NAMESIZE];   // Store each Motif name
+  char mtname[NAMESIZE+1]; // Store each Motif name
   char mot_inf[BUFFSIZE];  // Store Motif information
   char motif[MAXMOTSIZE];  // Store line of amino acids
   char accession[NAMESIZE];//Store the Accession code
