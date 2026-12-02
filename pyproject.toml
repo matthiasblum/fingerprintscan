@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fingerprintscan"
-version = "3.598a0"
+version = "3.598a1"
 description = "Python bindings for FingerPRINTScan, the PRINTS motifs search tool"
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.12"
 license = "GPL-2.0-or-later"
 license-files = ["COPYING"]
 authors = [{ name = "Phil Scordis" }]
@@ -30,6 +30,8 @@ classifiers = [
     "Programming Language :: C++",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: Implementation :: CPython",
