@@ -550,6 +550,7 @@ int PathFinder::GetInterMotifDistance(int n, int m, float & l_intermotif_distanc
   //cout << "l= " << l_intermotif_distance << endl;
   //cout << "h= " << h_intermotif_distance << endl;
 
+  return 1;
 }
 
 ostream & operator << (ostream & os, const PathFinder & Pf)

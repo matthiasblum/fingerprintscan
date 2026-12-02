@@ -267,6 +267,7 @@ int SubstitutionMatrix::populate_matrix() {
       temp.erase(temp.begin(),temp.end());
     }
   }
+  return 1;
 }
 
 

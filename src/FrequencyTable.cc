@@ -500,6 +500,7 @@ int FrequencyTable::Consensus() {
     consensus += Mch;
     MSc = 0;
   }
+  return 1;
 }
 
 
