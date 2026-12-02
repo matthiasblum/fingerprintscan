@@ -1,3 +1,4 @@
 include COPYING
 include src/*.cc src/*.h
 include python/fingerprintscan/*.hpp python/fingerprintscan/*.cpp
+include tests/test_python.py tests/test.faa tests/expected.out tests/expected.err

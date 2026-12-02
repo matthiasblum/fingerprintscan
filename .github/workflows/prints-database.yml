@@ -1,0 +1,37 @@
+name: PRINTS database
+
+# Downloads the PRINTS database once and shares it as the "prints.pval"
+# artifact with the other jobs of the calling workflow run.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  database:
+    name: Download
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Cache the PRINTS database
+        id: cache-database
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/prints.pval
+          key: prints.pval-f22fd28b9b99ac829de7fe3b8f266b0a
+
+      - name: Download the PRINTS database
+        if: steps.cache-database.outputs.cache-hit != 'true'
+        env:
+          DATABASE: ${{ runner.temp }}/prints.pval
+        run: |
+          curl -fsSL --retry 3 -o "$DATABASE" \
+            https://ftp.ebi.ac.uk/pub/databases/interpro/databases/prints/42.0/prints42_0.pval_blos62
+          echo "f22fd28b9b99ac829de7fe3b8f266b0a  $DATABASE" | md5sum -c -
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: prints.pval
+          path: ${{ runner.temp }}/prints.pval
+          retention-days: 1
