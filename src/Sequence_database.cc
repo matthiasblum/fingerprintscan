@@ -30,7 +30,10 @@ USA, or alternatively look at http://www.gnu.org/copyleft/gpl.html.
 void Sequence::Shuffle() {
   int len = strlen(residue_list.peek());
   vector<char> residue_list_vec(&residue_list[0], &residue_list[len]);
-  random_shuffle(residue_list_vec.begin(), residue_list_vec.end(), rnd);
+  // Remplacement for std::random_shuffle (removed in C++17)
+  for (int i = 1; i < len; i++) {
+    swap(residue_list_vec[i], residue_list_vec[rnd(i + 1)]);
+  }
   residue_list = "";
   for (int i=0; i < len; i++) {
     residue_list += residue_list_vec[i];
