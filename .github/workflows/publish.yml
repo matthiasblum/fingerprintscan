@@ -1,0 +1,136 @@
+name: Publish
+
+# Manual run: build, test and publish to TestPyPI
+# Published GitHub release: build, test, publish to TestPyPI, then to PyPI.
+# The same files are uploaded to both indexes.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  database:
+    name: PRINTS database
+    uses: ./.github/workflows/prints-database.yml
+
+  sdist:
+    name: Build the source distribution
+    runs-on: ubuntu-latest
+    outputs:
+      filename: ${{ steps.build.outputs.filename }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check that the release tag matches the package version
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          if [ "${TAG#v}" != "$version" ]; then
+            echo "::error::The release tag ($TAG) does not match the package version ($version)"
+            exit 1
+          fi
+
+      - name: Build
+        id: build
+        run: |
+          pipx run build --sdist
+          echo "filename=$(basename dist/*.tar.gz)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-sdist
+          path: dist/*.tar.gz
+
+  wheels:
+    name: Build wheels on ${{ matrix.os }}
+    needs: [database, sdist]
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      matrix:
+        # Linux x86_64, Linux aarch64, macOS x86_64, macOS arm64
+        os: [ubuntu-26.04, ubuntu-26.04-arm, macos-26-intel, macos-26]
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist-sdist
+          path: sdist
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: prints.pval
+          path: ${{ runner.temp }}
+
+      # The wheels are built from the sdist, so that a
+      # file missing from the sdist breaks the build. Each wheel is tested
+      # with the regression test shipped in the sdist.
+      - uses: pypa/cibuildwheel@v4.3.5
+        with:
+          package-dir: sdist/${{ needs.sdist.outputs.filename }}
+        env:
+          # No free-threaded wheels: the extension does not declare that it
+          # can run without the GIL
+          CIBW_SKIP: "cp3??t-*"
+          CIBW_TEST_SOURCES: tests
+          # On Linux, wheels are tested in a container, which sees the host's
+          # filesystem under /host
+          CIBW_TEST_COMMAND_LINUX: python tests/test_python.py /host${{ runner.temp }}/prints.pval
+          CIBW_TEST_COMMAND_MACOS: python tests/test_python.py ${{ runner.temp }}/prints.pval
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
+
+  testpypi:
+    name: Publish to TestPyPI
+    needs: [sdist, wheels]
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/fingerprintscan/
+    permissions:
+      id-token: write
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          # A version can be uploaded only once: a release whose files were
+          # already uploaded by a manual run does not fail here
+          skip-existing: true
+
+  pypi:
+    name: Publish to PyPI
+    if: github.event_name == 'release'
+    needs: testpypi
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/fingerprintscan/
+    permissions:
+      id-token: write
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+
+      - uses: pypa/gh-action-pypi-publish@release/v1
