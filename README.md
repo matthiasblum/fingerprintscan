@@ -25,7 +25,7 @@ You can download the database file from the InterPro FTP site: [prints42_0.pval_
 The `fingerprintscan` Python package runs the scanner in-process: the database is loaded once and results are returned as Python objects.
 
 ```bash
-pip install .
+pip install fingerprintscan
 ```
 
 ```python
