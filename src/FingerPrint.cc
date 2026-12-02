@@ -57,7 +57,7 @@ USA, or alternatively look at http://www.gnu.org/copyleft/gpl.html.\
 #endif
 
 // Global variables
-float VERSION_NUMBER = 3.596;
+float VERSION_NUMBER = 3.598;
 
 
 //
