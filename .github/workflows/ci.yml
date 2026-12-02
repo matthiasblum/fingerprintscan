@@ -43,3 +43,18 @@ jobs:
 
       - name: Run regression tests
         run: sh tests/regression.sh src/fingerPRINTScan "${{ runner.temp }}/prints.pval"
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Build Python bindings
+        env:
+          VENV: ${{ runner.temp }}/venv
+        run: |
+          python3 -m venv "$VENV"
+          "$VENV/bin/pip" install .
+
+      - name: Run Python regression tests
+        run: |
+          "${{ runner.temp }}/venv/bin/python" tests/test_python.py "${{ runner.temp }}/prints.pval"
