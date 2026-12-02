@@ -178,8 +178,9 @@ class Motif  {
   typedef FrequencyTable * ptr_FrequencyTable;
 
 private:
-  Motif( mystring n, const int sz, mystring inf, const int n_codes,
-  ptr_Motif p, int motifnum, SubstitutionMatrix * subs);
+  Motif( mystring n = "\0", const int sz = 0, mystring inf = "\0",
+  const int n_codes = 0, ptr_Motif p = 0, int motifnum = 0,
+  SubstitutionMatrix * subs = 0);
   ~Motif();
   friend ostream & operator << (ostream & os, const Motif & M);
   void ReturnItem(float &start, float &finish );
@@ -230,9 +231,9 @@ public:
 
 
 // Constructor initializes variables as described in motif.h
-Motif::Motif( mystring n = "\0", const int sz = 0, mystring inf = "\0",
-       const int n_codes = 0, ptr_Motif p = 0, int motifnum = 0,
-       SubstitutionMatrix * subs = 0)
+Motif::Motif( mystring n, const int sz, mystring inf,
+       const int n_codes, ptr_Motif p, int motifnum,
+       SubstitutionMatrix * subs)
   : size(sz), numcodes(n_codes), next(p), head(0), num(motifnum),
     AveSelfScore(0), StdevSelfScore(0), ft(0), 
     low_start(0), high_start(0), low_interval(0), high_interval(0),
